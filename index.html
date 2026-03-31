@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>My Game</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #dddddd;
+    }
+
+    canvas {
+      border: 2px solid black;
+      background-color: white;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let playerImage = new Image();
+    playerImage.src = "image/player.png.png";
+
+    let bgImage = new Image();
+    bgImage.src = "image/background.jpeg";
+
+    let player = {
+      x: 160,
+      y: 400,
+      width: 60,
+      height: 60
+      ,
+      speed: 6
+    };
+
+    let keys = {};
+    let obstacles = [];
+    let gameOver = false;
+    let score = 0;
+
+    function createObstacle() {
+      if (gameOver) return;
+
+      let obstacle = {
+        x: Math.random() * (canvas.width - 40),
+        y: -40,
+        width: 40,
+        height: 40,
+        speed: 5
+      };
+
+      obstacles.push(obstacle);
+    }
+
+    setInterval(createObstacle, 1000);
+
+    document.addEventListener("keydown", (e) => {
+      keys[e.key] = true;
+
+      if (e.key === "r" || e.key === "R" || e.key === "к" || e.key === "К") {
+        restartGame();
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      keys[e.key] = false;
+    });
+
+    function restartGame() {
+      player.x = 160;
+      player.y = 400;
+      obstacles = [];
+      gameOver = false;
+      score = 0;
+    }
+
+    function update() {
+      if (gameOver) return;
+
+      if (keys["ArrowLeft"]) {
+        player.x -= player.speed;
+      }
+
+      if (keys["ArrowRight"]) {
+        player.x += player.speed;
+      }
+
+      if (player.x < 0) {
+        player.x = 0;
+      }
+
+      if (player.x + player.width > canvas.width) {
+        player.x = canvas.width - player.width;
+      }
+
+      for (let i = 0; i < obstacles.length; i++) {
+  obstacles[i].y += obstacles[i].speed;
+}
+
+let newObstacles = [];
+
+for (let i = 0; i < obstacles.length; i++) {
+  if (obstacles[i].y < canvas.height) {
+    newObstacles.push(obstacles[i]);
+  } else {
+    score++;
+  }
+}
+
+      for (let i = 0; i < obstacles.length; i++) {
+        let o = obstacles[i];
+
+        if (
+          player.x < o.x + o.width &&
+          player.x + player.width > o.x &&
+          player.y < o.y + o.height &&
+          player.y + player.height > o.y
+        ) {
+          gameOver = true;
+        }
+      }
+
+      obstacles = newObstacles;;
+    }
+
+    function draw() {
+      ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+
+      ctx.drawImage(playerImage, player.x, player.y, player.width, player.height);
+
+      ctx.fillStyle = "red";
+      for (let i = 0; i < obstacles.length; i++) {
+        let obstacle = obstacles[i];
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+      }
+
+      ctx.fillStyle = "black";
+      ctx.font = "20px Arial";
+      ctx.fillText("Score: " + score, 10, 30);
+
+      if (gameOver) {
+        ctx.fillStyle = "red";
+        ctx.font = "40px Arial";
+        ctx.fillText("GAME OVER", 70, 280);
+
+        ctx.fillStyle = "black";
+        ctx.font = "20px Arial";
+        ctx.fillText("Press R to restart", 115, 320);
+      }
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
